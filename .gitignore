@@ -1,0 +1,5 @@
+# Your own planner and photos stay on your computer
+my-planner.js
+vision/*
+!vision/.gitkeep
+.DS_Store

@@ -1,0 +1,9 @@
+/* Your own colours. Claude edits this file when you ask for custom colours
+   (and sets custom_colors: true in my-planner.js). Only the variables you list change.
+   Example:
+   :root.custom[data-theme="meadow"] {
+     --bg: #F3F0F7;
+     --t-lilac: #E9E2F7;  --a-lilac: #6B54A8;
+     --a-sage: #6B54A8;   --tick-on: #6B54A8;
+   }
+*/
