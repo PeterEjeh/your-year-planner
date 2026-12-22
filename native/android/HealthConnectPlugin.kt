@@ -42,7 +42,7 @@ class HealthConnectPlugin : Plugin() {
     }
 
     @PluginMethod
-    fun requestPermissions(call: PluginCall) {
+    fun checkHealthAccess(call: PluginCall) {
         val hc = client()
         if (hc == null) {
             call.reject("Health Connect is not available on this device.")

@@ -18,7 +18,7 @@
   function syncDays(daysBack) {
     var hc = plugin();
     if (!hc) return Promise.reject(new Error('Samsung Health sync is available in the Android app (via Health Connect).'));
-    return hc.requestPermissions().then(function () {
+    return hc.checkHealthAccess().then(function () {
       return hc.readSummary({ days: daysBack || 14 });
     }).then(function (res) {
       var list = (res && res.days) || [];
