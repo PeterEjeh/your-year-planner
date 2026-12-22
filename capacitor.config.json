@@ -1,7 +1,7 @@
 {
   "appId": "dev.youryearplanner.app",
   "appName": "Your Year Planner",
-  "webDir": "www",
+  "webDir": "www-android",
   "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"

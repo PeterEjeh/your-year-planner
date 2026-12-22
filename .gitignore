@@ -5,4 +5,5 @@ vision/*
 .DS_Store
 node_modules/
 www/
+www-android/
 android/app/src/main/assets/public/

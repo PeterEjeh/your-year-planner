@@ -27,6 +27,8 @@ jobs:
         run: npm ci
       - name: Sync web assets
         run: npm run android:sync
+      - name: Test planner startup and storage defaults
+        run: node --test tools/test-android-startup.cjs tools/test-storage-mode.cjs
       - name: Build debug APK
         working-directory: android
         run: bash gradlew assembleDebug

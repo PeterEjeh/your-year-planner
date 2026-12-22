@@ -1,5 +1,5 @@
 /* Service Worker for Your Year Planner — offline-first app shell caching. */
-var CACHE = 'yyp-v3';
+var CACHE = 'yyp-v4';
 var SHELL = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ var SHELL = [
   './planner.demo.js',
   './app/styles.css',
   './app/core.js',
+  './app/build-target.js',
   './app/icons.js',
   './app/art.js',
   './app/art-summit.js',

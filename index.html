@@ -48,6 +48,7 @@
   <div id="app" aria-live="polite"></div>
 
   <script src="app/core.js"></script>
+  <script src="app/build-target.js"></script>
   <script src="app/firebase-config.js"></script>
   <script src="app/sync.js"></script>
   <script src="app/health-bridge.js"></script>
@@ -84,8 +85,7 @@
   <script src="app/seed.js"></script>
   <script src="app/experience.js"></script>
   <script>
-    // Your planner lives in my-planner.js (Claude writes it after the interview).
-    // If it is missing, the demo planner is shown. Add ?demo to the address to see the demo anyway.
+    // Personal planners are stored on this device. The web preview also supports ?demo.
     (function () {
       function boot(fromMine) {
         var p = window.PLANNER, problems = [];
@@ -105,12 +105,15 @@
       }
       function banner(t) { var b = document.createElement('div'); b.className = 'banner'; b.textContent = t; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 9000); }
       window.addEventListener('error', function (e) { if (e.filename && /my-planner\.js/.test(e.filename)) window.__plannerSyntax = e.message; });
-      if (/[?&]demo\b/.test(location.search)) load('planner.demo.js', false);
+      var nativeBuild = window.PLANNER_BUILD_TARGET === 'android';
+      if (!nativeBuild && /[?&]demo\b/.test(location.search)) load('planner.demo.js', false);
       else {
         var profile;
         try { profile = JSON.parse(localStorage.getItem('yyp.mine') || '{}').profile; } catch (e) {}
         if (profile) { window.PLANNER = profile; boot(true); }
-        else {
+        else if (nativeBuild) {
+          window.PLANNER = { localProfile: true, name: 'friend', theme: 'meadow' }; boot(false);
+        } else {
           var mine = document.createElement('script');
           mine.src = 'my-planner.js';
           function startBlank() { window.PLANNER = { localProfile: true, name: 'friend', theme: 'meadow' }; boot(false); }
@@ -119,7 +122,7 @@
           document.body.appendChild(mine);
         }
       }
-      if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+      if (!nativeBuild && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
         window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
       }
     })();
