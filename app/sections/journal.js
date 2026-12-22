@@ -182,8 +182,8 @@
     var browse = filters() + '<div class="jr-list" id="jr-list">' + listHtml(P) + '</div>';
 
     return A.page({ title: T('Journal'), sub: sk > 1 ? 'You have written ' + sk + ' days in a row. Lovely.' : 'A quiet page for whatever today was.', cards: [
-      { span: 8, leaf: 'L', cls: 'jr-write' + (th() === 'summit' ? ' tone-paper' : ''), body: write },
-      { span: 4, leaf: 'R', cls: 'jr-side', title: T('Your pages'), body: side },
+      { span: 7, leaf: 'L', cls: 'jr-write' + (th() === 'summit' ? ' tone-paper' : ''), body: write },
+      { span: 5, leaf: 'R', cls: 'jr-side', title: T('Your pages'), body: side },
       { span: 12, leaf: 'R', cls: 'jr-browse', title: T('Earlier pages'), aside: '<span class="jr-note">' + all.filter(function (e) { return e.iso !== iso; }).length + ' kept</span>', body: browse }
     ] });
   }, after: function (main) { bindKeys(); } });

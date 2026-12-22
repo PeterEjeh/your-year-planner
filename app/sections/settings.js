@@ -68,8 +68,25 @@
     }).join('');
     var probs = (A.problems || []).length ? '<div class="note warn"><b>my-planner.js needs a fix:</b><ul>' + A.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul><p>Ask Claude: "fix my planner file".</p></div>' : '';
     var st = stats();
+    var sync = window.PlannerSync ? window.PlannerSync.getStatus() : { state: 'local', label: 'Local only' };
+    var cfg = window.PlannerSync ? window.PlannerSync.getConfig() : null;
+    var hcAvail = window.HealthBridge && window.HealthBridge.isAvailable();
+    var hcLast = window.HealthBridge ? window.HealthBridge.lastSync() : null;
+    var syncCard = {
+      title: A.T('Sync & Samsung Health'), span: 12, leaf: 'R', cls: 'st-sync',
+      aside: '<span class="pill st-sync-pill st-s-' + esc(sync.state) + '">' + esc(sync.label) + '</span>',
+      body: '<p class="muted small">Keep your phone and computer in sync privately via your own <b>Firebase Firestore (Spark free tier)</b> project. Offline edits save instantly and merge automatically.</p>' +
+        '<div class="btn-row">' +
+          (sync.email ? '<span class="small">Signed in as <b>' + esc(sync.email) + '</b></span><button class="btn btn-soft" data-act="stSyncNow">' + I('spark') + 'Sync now</button><button class="btn btn-quiet" data-act="stSignOut">Sign out</button>'
+            : cfg ? '<button class="btn btn-soft st-main" data-act="stSignIn">Sign in with Google</button>' : '') +
+          '<button class="btn btn-soft st-quiet" data-act="stFbModal">' + I('sliders') + (cfg ? 'Edit Firebase config' : 'Connect Firebase') + '</button>' +
+          (hcAvail ? '<button class="btn btn-soft" data-act="stHcSync">' + I('heart') + 'Sync Samsung Health</button>' : '<span class="muted small">Samsung Health sync activates automatically in the Android app (via Health Connect).</span>') +
+        '</div>' +
+        (hcLast ? '<p class="muted small" style="margin-top:8px">Last Health Connect sync: ' + esc(niceDate(hcLast.at)) + ' (' + hcLast.days + ' days updated).</p>' : '')
+    };
     var cards = [
       { title: A.T('How it looks'), span: 12, leaf: 'L', cls: 'st-look', aside: '<span class="muted small">Changes straight away. Your writing stays put.</span>', body: '<div class="st-picks" role="radiogroup" aria-label="Theme">' + picks + '</div>' + probs },
+      syncCard,
       { title: A.T('Your backup'), span: 7, leaf: 'R', cls: 'st-backup', body:
         '<div class="st-bk-in">' + backupArt() + '<div><p class="st-bk-lead">Everything you tick and write lives in this browser, on this computer. Nothing is sent anywhere.</p>' +
         '<ul class="st-stats">' + st.map(function (x) { return '<li><b>' + x[0] + '</b> ' + x[1] + '</li>'; }).join('') + '</ul>' +
@@ -157,6 +174,40 @@
     var q = el.getAttribute('data-q');
     function done() { el.classList.add('copied'); A.toast('Copied. Paste it into Claude Code.'); setTimeout(function () { el.classList.remove('copied'); }, 1400); }
     try { navigator.clipboard.writeText(q).then(done, function () { A.toast('Say to Claude: "' + q + '"'); }); } catch (e) { A.toast('Say to Claude: "' + q + '"'); }
+  };
+
+  // ---------- Firebase sync & Health Connect ----------
+  A.act.stFbModal = function () {
+    var cur = window.PlannerSync ? window.PlannerSync.getConfig() : null;
+    A.modal('<h2 class="ct">' + A.T('Firebase Firestore config') + '</h2>' +
+      '<p class="muted small">Paste your Firebase Web app config JSON from the Firebase Console (Spark free tier). It stays only in this browser.</p>' +
+      '<textarea id="st-fb-json" rows="7" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}\'>' + esc(cur ? JSON.stringify(cur, null, 2) : '') + '</textarea>' +
+      '<div class="btn-row"><button class="btn btn-soft st-main" data-act="stFbSave">Save config</button><button class="btn btn-quiet" data-act="closeModal">Cancel</button></div>');
+  };
+  A.act.stFbSave = function () {
+    var el = document.getElementById('st-fb-json');
+    try {
+      var res = window.PlannerSync.saveConfig(el ? el.value : '');
+      A.act.closeModal();
+      if (res.cleared) { A.toast('Firebase sync disconnected'); return; }
+      window.PlannerSync.init();
+      A.toast('Firebase config saved. Sign in to start syncing.');
+    } catch (e) {
+      A.toast('Invalid JSON: ' + e.message);
+    }
+  };
+  A.act.stSignIn = function () {
+    window.PlannerSync.signIn().then(function () { A.render(); A.toast('Signed in. Syncing…'); }).catch(function (e) { A.toast(e.message || 'Sign-in failed'); });
+  };
+  A.act.stSignOut = function () {
+    window.PlannerSync.signOut().then(function () { A.render(); A.toast('Signed out. Local copy kept.'); });
+  };
+  A.act.stSyncNow = function () {
+    window.PlannerSync.syncNow().then(function (ok) { A.toast(ok ? 'Synced with Firebase' : 'Offline — saved locally'); A.render(); });
+  };
+  A.act.stHcSync = function () {
+    if (!window.HealthBridge) return;
+    window.HealthBridge.syncDays(14).then(function (m) { A.toast('Synced ' + m.days + ' days from Samsung Health'); }).catch(function (e) { A.toast(e.message); });
   };
 
   // ---------- first-run welcome ----------

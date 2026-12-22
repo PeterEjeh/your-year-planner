@@ -6,8 +6,12 @@
   // =====================================================================
   // TODAY
   // =====================================================================
+  var dayOffset = 0; // 0 = today, -1 = yesterday, etc.
+  function viewDate() { return C.addDays(C.today(), dayOffset); }
+  function viewIso() { return C.iso(viewDate()); }
   function heroFlowers(P, freshId) {
-    return P.habits.map(function (h) { return { color: FLOWER[h.color], done: A.habitDone(h, C.todayIso()), fresh: h.id === freshId }; });
+    var iso = viewIso();
+    return P.habits.map(function (h) { return { color: FLOWER[h.color], done: A.habitDone(h, iso), fresh: h.id === freshId }; });
   }
   function yearLine(P) {
     var ys = A.yearStatus();
@@ -16,58 +20,93 @@
     return 'Day ' + ys.n + ' of ' + ys.total;
   }
   function lampList(P, freshId) {
-    return P.habits.map(function (h) { return { done: A.habitDone(h, C.todayIso()), fresh: h.id === freshId }; });
+    var iso = viewIso();
+    return P.habits.map(function (h) { return { done: A.habitDone(h, iso), fresh: h.id === freshId }; });
   }
+  function dayNav() {
+    var d = viewDate(), label = dayOffset === 0 ? 'Today' : dayOffset === -1 ? 'Yesterday' : C.short(d);
+    return '<span class="pill day-nav" role="group" aria-label="Change day">' +
+      '<button class="day-nav-btn" data-act="dayStep" data-v="-1" aria-label="Previous day">' + I('left') + '</button>' +
+      '<span class="day-nav-l">' + label + '</span>' +
+      '<button class="day-nav-btn" data-act="dayStep" data-v="1" aria-label="Next day"' + (dayOffset >= 0 ? ' disabled' : '') + '>' + I('right') + '</button>' +
+      '</span>';
+  }
+  A.act.dayStep = function (el) {
+    var next = dayOffset + (+el.getAttribute('data-v') || 0);
+    if (next > 0) return;
+    dayOffset = next;
+    A.render();
+  };
   function meadowHero(P) {
-    var t = C.today(), ph = C.phase(), summit = P.theme === 'summit';
+    var t = viewDate(), ph = C.phase(), summit = P.theme === 'summit';
     return '<div class="hero phase-' + ph + '">' + (summit ? ArtS.hero({ phase: ph, lamps: lampList(P), compact: window.innerWidth < 640 }) : Art.meadow({ phase: ph, flowers: heroFlowers(P), compact: window.innerWidth < 640 })) +
       '<div class="hero-text"><p class="hero-date">' + C.nice(t) + '</p>' +
-      '<h1 class="hero-greet">' + C.greeting() + ', ' + esc(P.name) + '</h1>' +
-      '<div class="hero-meta"><span class="pill">' + yearLine(P) + '</span>' + (P.word ? '<span class="pill pill-soft">Your word: ' + esc(P.word) + '</span>' : '') + '</div></div></div>';
+      '<h1 class="hero-greet">' + (dayOffset === 0 ? C.greeting() + ', ' + esc(P.name) : 'Looking back') + '</h1>' +
+      '<div class="hero-meta">' + dayNav() + '<span class="pill">' + yearLine(P) + '</span>' + (P.word ? '<span class="pill pill-soft">Your word: ' + esc(P.word) + '</span>' : '') + '</div></div></div>';
   }
   function blushHero(P) {
-    var t = C.today(), ph = C.phase(), v = P.vision.slice(0, 3);
+    var t = viewDate(), ph = C.phase(), v = P.vision.slice(0, 3);
     var pics = v.map(function (x, i) {
       return '<figure class="snap snap-' + i + '">' + (x.image ? '<img src="' + esc(x.image) + '" alt="">' : Art.scene(x.art)) + '<span class="tape"></span></figure>';
     }).join('');
     return '<div class="bhero"><div class="bhero-top">' + Art.inkSun(ph === 'night') + '<p class="bhero-date">' + C.nice(t).toLowerCase() + '</p></div>' +
       '<h1 class="bhero-title">your ' + P.year + '</h1>' +
-      '<p class="bhero-greet">' + C.greeting().toLowerCase() + ', ' + esc(P.name) + '</p>' +
+      '<p class="bhero-greet">' + (dayOffset === 0 ? C.greeting().toLowerCase() + ', ' + esc(P.name) : 'looking back') + '</p>' +
       '<p class="bhero-line">' + yearLine(P).toLowerCase() + (P.word ? ', and your word is <em>' + esc(P.word) + '</em>' : '') + '</p>' +
+      '<div class="hero-meta">' + dayNav() + '</div>' +
       '<div class="collage">' + pics + Art.inkSprig() + '</div></div>';
   }
   function top3(P) {
-    var d = A.day(null) || {}, list = d.top3 || [];
+    var iso = viewIso(), d = A.day(iso) || {}, list = d.top3 || [];
+    var hasAny = list.some(function (it) { return it && it.t && String(it.t).trim(); });
+    var carry = '';
+    if (!hasAny && dayOffset === 0) {
+      var prev = A.day(C.iso(C.addDays(C.today(), -1))) || {};
+      var left = (prev.top3 || []).filter(function (it) { return it && it.t && String(it.t).trim() && !it.d; });
+      if (left.length) {
+        carry = '<button class="btn btn-quiet t3-carry" data-act="top3Carry">' + I('plus') + 'Carry over ' + left.length + ' unfinished from yesterday</button>';
+      }
+    }
     var rows = '';
     for (var i = 0; i < 3; i++) {
       var it = list[i] || {};
       rows += '<li class="t3' + (it.d ? ' done' : '') + '"><button class="t3-check" data-act="top3" data-i="' + i + '" aria-label="Mark done">' + A.check(it.d) + '</button>' +
-        '<input class="t3-in" value="' + esc(it.t || '') + '" placeholder="' + ['The one thing that matters most', 'Something kind for future you', 'A small win'][i] + '" data-in="top3text" data-i="' + i + '" aria-label="Priority ' + (i + 1) + '"></li>';
+        '<input class="t3-in" value="' + esc(it.t || '') + '" placeholder="' + ['The one thing that matters most', 'Something kind for future you', 'A small win'][i] + '" data-in="top3text" data-live="top3text" data-i="' + i + '" aria-label="Priority ' + (i + 1) + '"></li>';
     }
-    return '<ol class="t3-list">' + rows + '</ol>';
+    return '<ol class="t3-list">' + rows + '</ol>' + carry;
   }
+  A.act.top3Carry = function () {
+    var prev = A.day(C.iso(C.addDays(C.today(), -1))) || {};
+    var left = (prev.top3 || []).filter(function (it) { return it && it.t && String(it.t).trim() && !it.d; });
+    if (!left.length) return;
+    var d = A.day(viewIso(), true);
+    d.top3 = left.slice(0, 3).map(function (it) { return { t: it.t, d: false }; });
+    A.save();
+    A.render();
+    A.toast('Brought over from yesterday');
+  };
   A.act.top3 = function (el) {
-    var d = A.day(null, true), i = +el.getAttribute('data-i'); d.top3 = d.top3 || [];
+    var d = A.day(viewIso(), true), i = +el.getAttribute('data-i'); d.top3 = d.top3 || [];
     d.top3[i] = d.top3[i] || {}; d.top3[i].d = !d.top3[i].d; A.save();
     var li = el.closest('.t3'); li.classList.toggle('done', d.top3[i].d); el.querySelector('.tick').classList.toggle('on', d.top3[i].d);
     if (d.top3[i].d) A.sparkle(el);
   };
   A.act.top3text = function (el) {
-    var d = A.day(null, true), i = +el.getAttribute('data-i'); d.top3 = d.top3 || [];
+    var d = A.day(viewIso(), true), i = +el.getAttribute('data-i'); d.top3 = d.top3 || [];
     d.top3[i] = d.top3[i] || {}; d.top3[i].t = el.value; A.save();
   };
 
   function habitTile(h) {
-    var done = A.habitDone(h, C.todayIso());
-    var wc = h.per === 'week' ? A.weekCount(h) : 0;
-    var sub = h.per === 'week' ? (wc > h.times ? wc + ' times this week' : wc + ' of ' + h.times + ' this week') : (done ? 'Done today' : (h.times > 1 ? h.times + ' times a day' : 'Tap when done'));
+    var done = A.habitDone(h, viewIso());
+    var wc = h.per === 'week' ? A.weekCount(h, viewDate()) : 0;
+    var sub = h.per === 'week' ? (wc > h.times ? wc + ' times this week' : wc + ' of ' + h.times + ' this week') : (done ? (dayOffset === 0 ? 'Done today' : 'Done') : (h.times > 1 ? h.times + ' times a day' : 'Tap when done'));
     return '<button class="habit tone-' + h.color + (done ? ' done' : '') + '" data-act="habit" data-id="' + h.id + '" aria-pressed="' + done + '">' +
       '<span class="h-ic">' + I(h.icon) + '</span><span class="h-txt"><span class="h-name">' + esc(h.name) + '</span><span class="h-sub">' + sub + '</span></span>' +
       '<span class="h-flower">' + (A.P.theme === 'summit' ? ArtS.tileLantern() : Art.tileFlower(FLOWER[h.color])) + '</span>' + A.check(done) + '</button>';
   }
   A.act.habit = function (el) {
     var P = A.P, h = P.habits.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
-    var d = A.day(null, true); d.h = d.h || {}; d.h[h.id] = d.h[h.id] ? 0 : 1; A.save();
+    var d = A.day(viewIso(), true); d.h = d.h || {}; d.h[h.id] = d.h[h.id] ? 0 : 1; A.save();
     var tmp = document.createElement('div'); tmp.innerHTML = habitTile(h); var n = tmp.firstChild;
     el.replaceWith(n);
     if (d.h[h.id]) { n.classList.add('just'); A.sparkle(n.querySelector('.tick')); }
@@ -78,22 +117,22 @@
     var g = document.querySelector('.garden-count'); if (g) g.textContent = gardenCount(P);
   };
   function gardenCount(P) {
-    var n = P.habits.filter(function (h) { return A.habitDone(h, C.todayIso()); }).length;
-    return n + ' of ' + P.habits.length + (A.blush() ? ' done' : P.theme === 'summit' ? ' lanterns lit today' : ' flowers planted today');
+    var iso = viewIso(), n = P.habits.filter(function (h) { return A.habitDone(h, iso); }).length;
+    return n + ' of ' + P.habits.length + (A.blush() ? ' done' : P.theme === 'summit' ? ' lanterns lit' : ' flowers planted') + (dayOffset === 0 ? ' today' : '');
   }
 
   function waterCard(P) {
-    var g = P.mod.water.glasses, n = (A.day(null) || {}).water || 0;
+    var g = P.mod.water.glasses, n = (A.day(viewIso()) || {}).water || 0;
     return { title: A.blush() ? 'drink water' : 'Drink water', tone: 'blue', cls: 'water', span: 4, leaf: 'R', body:
       '<div class="water-row"><div class="glass-wrap" style="--level-y:' + levelY(n, g) + 'px">' + Art.glass() + '<span class="stream"></span></div>' +
-      '<div class="water-info"><p class="big-num"><span class="water-n">' + n + '</span> <span class="of">of ' + g + '</span></p><p class="muted">glasses today</p>' +
+      '<div class="water-info"><p class="big-num"><span class="water-n">' + n + '</span> <span class="of">of ' + g + '</span></p><p class="muted">' + (dayOffset === 0 ? 'glasses today' : 'glasses that day') + '</p>' +
       '<div class="btn-row"><button class="btn btn-soft" data-act="pour">' + I('drop') + 'Pour a glass</button><button class="icon-btn" data-act="unpour" aria-label="Remove a glass">' + I('minus') + '</button></div></div></div>' +
       '<div class="pips">' + pips(n, g) + '</div>' };
   }
   function pips(n, g) { var o = ''; for (var i = 0; i < g; i++) o += '<i class="' + (i < n ? 'on' : '') + '"></i>'; return o; }
   function levelY(n, g) { return (144 - Math.min(1, n / g) * 126).toFixed(1); }
   function setWater(n) {
-    var P = A.P, d = A.day(null, true); d.water = Math.max(0, Math.min(P.mod.water.glasses + 4, n)); A.save();
+    var P = A.P, d = A.day(viewIso(), true); d.water = Math.max(0, Math.min(P.mod.water.glasses + 4, n)); A.save();
     var w = document.querySelector('.glass-wrap'); if (w) w.style.setProperty('--level-y', levelY(d.water, P.mod.water.glasses) + 'px');
     var t = document.querySelector('.water-n'); if (t) t.textContent = d.water;
     var pp = document.querySelector('.pips'); if (pp) pp.innerHTML = pips(d.water, P.mod.water.glasses);
@@ -101,9 +140,9 @@
   }
   A.act.pour = function (el) {
     var w = document.querySelector('.glass-wrap'); w.classList.remove('pouring'); void w.offsetWidth; w.classList.add('pouring');
-    setTimeout(function () { var n = setWater(((A.day(null) || {}).water || 0) + 1); if (n === A.P.mod.water.glasses) { A.sparkle(w, true); A.toast('All ' + n + ' glasses. Lovely.'); } }, 380);
+    setTimeout(function () { var n = setWater(((A.day(viewIso()) || {}).water || 0) + 1); if (n === A.P.mod.water.glasses) { A.sparkle(w, true); A.toast('All ' + n + ' glasses. Lovely.'); } }, 380);
   };
-  A.act.unpour = function () { setWater(((A.day(null) || {}).water || 0) - 1); };
+  A.act.unpour = function () { setWater(((A.day(viewIso()) || {}).water || 0) - 1); };
 
   function comingUp(P) {
     var t = C.today(), items = [];
@@ -188,7 +227,7 @@
     if (P.habits.length) cards.push({ title: blush ? 'habits' : P.theme === 'summit' ? 'Trail lanterns' : 'Habit garden', cls: 'garden', span: 8, leaf: 'R', aside: '<span class="garden-count muted">' + gardenCount(P) + '</span>' + go('habits', 'All habits'), body: '<div class="habits">' + P.habits.map(habitTile).join('') + '</div>' });
     if (P.mod.water) { var wc = waterCard(P); wc.aside = go('health', 'Health'); cards.push(wc); }
     if (!blush) cards.push({ title: 'Top three for today', cls: 'top3', span: 4, leaf: 'L', body: top3(P) });
-    if (P.mod.mood) cards.push({ title: blush ? 'how do you feel?' : 'How do you feel?', tone: blush ? '' : 'pink', cls: 'moodcard', span: 4, leaf: 'L', body: moodPicker(null) });
+    if (P.mod.mood) cards.push({ title: blush ? 'how do you feel?' : 'How do you feel?', tone: blush ? '' : 'pink', cls: 'moodcard', span: 4, leaf: 'L', body: moodPicker(dayOffset === 0 ? null : viewIso()) });
     cards.push({ title: blush ? 'coming up' : 'Coming up', cls: 'soon-card', tone: blush ? '' : 'sand', span: 4, leaf: 'R', aside: go('people', 'People') || go('year', 'Your year'), body: comingUp(P) });
     if (P.mod.journal) { var pc = promptCard(P, 7); pc.aside = (pc.aside || '') + go('journal', 'Journal'); cards.push(pc); }
     if (P.mod.gratitude && A.gratitudeCard) cards.push(A.gratitudeCard(P, 5));

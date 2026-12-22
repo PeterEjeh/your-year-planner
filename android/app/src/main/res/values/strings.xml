@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Your Year Planner</string>
+    <string name="title_activity_main">Your Year Planner</string>
+    <string name="package_name">dev.youryearplanner.app</string>
+    <string name="custom_url_scheme">dev.youryearplanner.app</string>
+</resources>

@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "android:sync": "node tools/prepare-android-web.cjs && cap sync android",
+    "android:build": "npm run android:sync && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^8.7.1"
+  }
+}

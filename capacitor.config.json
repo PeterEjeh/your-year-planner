@@ -1,0 +1,19 @@
+{
+  "appId": "dev.youryearplanner.app",
+  "appName": "Your Year Planner",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#18222D",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#18222D"
+    }
+  }
+}

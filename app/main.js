@@ -141,7 +141,11 @@
     document.title = (sc.title || 'Today') + ' | ' + C.PRODUCT_NAME;
     if (sc.after) sc.after(main);
   };
-  App.save = function () { S.save(); };
+  App.save = function () {
+    S.save();
+    if (window.PlannerSync && window.PlannerSync.schedulePush) window.PlannerSync.schedulePush();
+    if (window.PlannerSync && window.PlannerSync.pushWidgetSnapshot) window.PlannerSync.pushWidgetSnapshot();
+  };
 
   var GROUPS = [['Every day', 'day'], ['Your year', 'plan'], ['Life', 'life'], ['Reflect', 'reflect']];
   function shell() {
@@ -217,6 +221,7 @@
     shell(); bind();
     if (C.query.get('screen')) location.hash = '#/' + C.query.get('screen');
     App.render();
+    if (window.PlannerSync && window.PlannerSync.init) window.PlannerSync.init();
     document.documentElement.classList.add('ready');
   };
 })();

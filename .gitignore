@@ -3,3 +3,6 @@ my-planner.js
 vision/*
 !vision/.gitkeep
 .DS_Store
+node_modules/
+www/
+android/app/src/main/assets/public/

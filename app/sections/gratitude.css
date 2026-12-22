@@ -48,10 +48,10 @@
 .gt-nudge { margin: 14px 0 0; color: var(--ink-2); font-size: 14px; }
 
 /* month calendar */
-.gc-head, .gc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.gc-head span { text-align: center; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+.gc-head, .gc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; min-width: 0; }
+.gc-head span { text-align: center; font-size: 11.5px; color: var(--ink-3); font-weight: 600; min-width: 0; }
 .gc-grid { margin-top: 4px; }
-.gc { aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; font-size: 13px; color: var(--ink-2); position: relative; transition: background .2s, transform .2s; min-height: 36px; }
+.gc { width: 100%; min-width: 0; aspect-ratio: 1; padding: 0; display: grid; place-items: center; border-radius: 12px; font-size: 13px; color: var(--ink-2); position: relative; transition: background .2s, transform .2s; }
 .gc b { font-weight: 500; position: relative; z-index: 1; }
 button.gc:hover { background: var(--nav-hover); }
 .gc.fut { opacity: .35; }
