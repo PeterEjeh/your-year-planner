@@ -1,0 +1,25 @@
+/* Additional palettes share the Meadow layout and typography. */
+[data-theme="ocean"], .swatch-ocean {
+  --bg: #e9f2f5; --ink: #173b49; --ink-2: #456876; --ink-3: #718b95;
+  --line: #173b491a; --focus: #237d91; --focus-soft: #237d9140;
+  --card: #f8fcfd; --card-2: #fff; --modal: #f8fcfd; --btn-on: #175b70;
+  --btn-on-ink: #fff; --tick-on: #237d91; --today-ink: #175b70; --today-line: #237d91;
+  --t-blue: #d7e9f5; --t-sage: #d5ebe7; --t-lilac: #e4e1f6;
+  --a-blue: #367ba4; --a-sage: #237d79; --heat-4: #237d91;
+}
+[data-theme="lavender"], .swatch-lavender {
+  --bg: #f1edf8; --ink: #382c50; --ink-2: #655675; --ink-3: #857895;
+  --line: #382c501a; --focus: #7755a5; --focus-soft: #7755a540;
+  --card: #fcfaff; --card-2: #fff; --modal: #fcfaff; --btn-on: #60418c;
+  --btn-on-ink: #fff; --tick-on: #7755a5; --today-ink: #60418c; --today-line: #7755a5;
+  --t-lilac: #e5dbf6; --t-pink: #f5ddea; --a-lilac: #7755a5; --heat-4: #7755a5;
+}
+[data-theme="ember"], .swatch-ember {
+  --bg: #f7ede5; --ink: #4c3027; --ink-2: #76574a; --ink-3: #947568;
+  --line: #4c30271a; --focus: #a64e2e; --focus-soft: #a64e2e40;
+  --card: #fffaf5; --card-2: #fff; --modal: #fffaf5; --btn-on: #893f28;
+  --btn-on-ink: #fff; --tick-on: #a64e2e; --today-ink: #893f28; --today-line: #a64e2e;
+  --t-peach: #f5d9c8; --t-sand: #f3e2c6; --a-peach: #a64e2e; --heat-4: #a64e2e;
+}
+.theme-swatch { display: block; width: 100%; height: 100%; min-height: 82px; border-radius: inherit;
+  background: linear-gradient(135deg, var(--bg) 0 28%, var(--card) 28% 66%, var(--t-sage) 66% 82%, var(--btn-on) 82%); }

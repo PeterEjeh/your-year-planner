@@ -38,7 +38,7 @@
   A.books = function () { return D().books.map(function (b, i) { return { i: i, id: b.id, title: b.title, status: b.status }; }); };
   function book(id) { return D().books.filter(function (b) { return b.id === id; })[0]; }
   function film(id) { return D().watch.filter(function (b) { return b.id === id; })[0]; }
-  function colour(t) { var p = PAL[theme()]; return p[Math.floor(C.hash('c:' + t) * p.length)]; }
+  function colour(t) { var p = PAL[theme()] || PAL.meadow; return p[Math.floor(C.hash('c:' + t) * p.length)]; }
   function light(hex) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 165; }
   function pct(b) { if (b.status === 'done') return 1; var tot = b.pages || 100; return Math.max(0, Math.min(1, (b.page || 0) / tot)); }
 

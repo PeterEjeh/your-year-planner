@@ -94,7 +94,7 @@
     if (GFX.reduced()) { A.sparkle && el.getBoundingClientRect && A.sparkle(el, false); return; }
     var box = document.createElement('div'); box.className = 'gfx-burst gfx-' + th;
     box.style.left = (r.left + r.width / 2) + 'px'; box.style.top = (r.top + r.height / 2) + 'px';
-    var n = big ? 26 : 12, pal = PAL[th];
+    var n = big ? 26 : 12, pal = PAL[th] || PAL.meadow;
     for (var i = 0; i < n; i++) {
       var s = document.createElement('i'), a = (i / n) * Math.PI * 2 + Math.random() * .4, d = (big ? 90 : 46) + Math.random() * (big ? 90 : 30);
       var up = th === 'summit' ? -1 : 1;

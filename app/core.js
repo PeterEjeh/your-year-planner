@@ -4,6 +4,7 @@
   var C = { PRODUCT_NAME: PRODUCT_NAME };
   var Q = new URLSearchParams(location.search);
   C.query = Q;
+  C.THEMES = ['meadow', 'blush', 'summit', 'ocean', 'lavender', 'ember'];
 
   // ---------- dates ----------
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -64,11 +65,12 @@
     o.name = p.name || 'friend';
     o.year = C.plannerYear(p);
     o.yy = String(o.year).slice(-2);
-    o.theme = ['meadow', 'blush', 'summit'].indexOf(p.theme) >= 0 ? p.theme : 'meadow';
+    o.theme = C.THEMES.indexOf(p.theme) >= 0 ? p.theme : 'meadow';
     o.custom_colors = !!p.custom_colors;
     o.word = p.word_of_the_year || '';
     o.intro = p.intro || '';
-    o.areas = (p.areas || []).map(function (a, i) {
+    var areas = p.areas || (p.localProfile ? ['Health', 'Work', 'Money', 'Relationships', 'Rest', 'Growth'] : []);
+    o.areas = areas.map(function (a, i) {
       if (typeof a === 'string') a = { name: a };
       return { id: a.id || C.slug(a.name), name: a.name, color: COLORS.indexOf(a.color) >= 0 ? a.color : COLORS[i % 6], icon: a.icon || 'spark', score: +a.score || 0 };
     });
@@ -90,6 +92,11 @@
     o.sunday_review = (p.sunday_review && p.sunday_review.length) ? p.sunday_review : ['What went well this week?', 'What felt heavy?', 'One thing to carry into next week'];
     o.dates = (p.dates || []).filter(function (d) { return d && d.date && d.title; });
     var m = p.modules || {};
+    if (p.localProfile) {
+      var allModules = {};
+      ['water', 'mood', 'journal', 'sunday_review', 'look_back', 'life_wheel', 'travel', 'things', 'monthly', 'money', 'health', 'people', 'home', 'learning', 'books', 'gratitude', 'year_review'].forEach(function (k) { allModules[k] = true; });
+      m = Object.assign(allModules, m);
+    }
     var def = { water: true, mood: true, journal: true, sunday_review: true };
     o.mod = {};
     ['water', 'mood', 'journal', 'sunday_review', 'look_back', 'life_wheel', 'travel', 'things', 'monthly', 'money', 'health', 'people', 'home', 'learning', 'books', 'gratitude', 'year_review'].forEach(function (k) {
@@ -136,7 +143,7 @@
     exportJSON: function () { return JSON.stringify(state, null, 2); },
     importJSON: function (txt) { var o = JSON.parse(txt); if (!o || typeof o !== 'object' || !o.days) throw new Error('This file is not a planner backup.'); state = o; C.store.save(); },
     // clears tracking but keeps the look the person chose (settings)
-    reset: function () { var keep = state && state.settings; state = { v: 1, days: {}, seeded: true }; if (keep) state.settings = keep; C.store.save(); }
+    reset: function () { var keep = state && state.settings, profile = state && state.profile; state = { v: 1, days: {}, seeded: true }; if (keep) state.settings = keep; if (profile) state.profile = profile; C.store.save(); }
   };
 
   // ---------- tiny helpers ----------

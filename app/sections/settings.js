@@ -39,6 +39,7 @@
       '<path d="M246 130 h50 M246 142 h40 M246 154 h46" stroke="#1F2A36" stroke-width="3" stroke-linecap="round" opacity=".5"/><circle cx="250" cy="174" r="6" fill="#E07A3F"/></svg>'
   };
   var THEMES = [['meadow', 'Meadow', 'Soft and illustrated. A little world whose sky follows the time of day.'], ['blush', 'Blush', 'A paper notebook on pink striped fabric, written in burgundy ink.'], ['summit', 'Summit', 'Mountains, navy and pine, like an outdoor field journal.']];
+  THEMES.push(['ocean', 'Ocean', 'Cool blue surfaces and deep teal accents.'], ['lavender', 'Lavender', 'Soft violet surfaces and plum accents.'], ['ember', 'Ember', 'Warm terracotta surfaces and rich copper accents.']);
 
   // little drawing for the backup card, one per theme
   function backupArt() {
@@ -63,7 +64,7 @@
     var t = theme(), o = own(), undo = ls(UNDO);
     var picks = THEMES.map(function (x) {
       var on = t === x[0];
-      return '<button class="st-pick st-' + x[0] + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="stTheme" data-t="' + x[0] + '"><span class="st-prev">' + PREVIEW[x[0]] + '</span>' +
+      return '<button class="st-pick st-' + x[0] + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="stTheme" data-t="' + x[0] + '"><span class="st-prev">' + (PREVIEW[x[0]] || '<span class="theme-swatch swatch-' + x[0] + '"></span>') + '</span>' +
         '<span class="st-pick-t"><b>' + x[1] + '</b>' + (on ? '<em>' + I('check') + 'In use</em>' : '<em class="try">Try it</em>') + '</span><small>' + x[2] + '</small></button>';
     }).join('');
     var probs = (A.problems || []).length ? '<div class="note warn"><b>my-planner.js needs a fix:</b><ul>' + A.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul><p>Ask Claude: "fix my planner file".</p></div>' : '';
@@ -73,14 +74,14 @@
     var hcAvail = window.HealthBridge && window.HealthBridge.isAvailable();
     var hcLast = window.HealthBridge ? window.HealthBridge.lastSync() : null;
     var syncCard = {
-      title: A.T('Sync & Samsung Health'), span: 12, leaf: 'R', cls: 'st-sync',
+      title: A.T('Storage & sync'), span: 12, leaf: 'R', cls: 'st-sync',
       aside: '<span class="pill st-sync-pill st-s-' + esc(sync.state) + '">' + esc(sync.label) + '</span>',
-      body: '<p class="muted small">Keep your phone and computer in sync privately via your own <b>Firebase Firestore (Spark free tier)</b> project. Offline edits save instantly and merge automatically.</p>' +
+      body: '<p class="muted small">Storage mode: <b>' + (window.PlannerSync && PlannerSync.getMode() === 'cloud' ? 'Cloud sync' : 'On this device') + '</b>. Cloud sync includes the full planner, including journal and health entries.</p>' +
         '<div class="btn-row">' +
           (sync.email ? '<span class="small">Signed in as <b>' + esc(sync.email) + '</b></span><button class="btn btn-soft" data-act="stSyncNow">' + I('spark') + 'Sync now</button><button class="btn btn-quiet" data-act="stSignOut">Sign out</button>'
-            : cfg ? '<button class="btn btn-soft st-main" data-act="stSignIn">Sign in with Google</button>' : '') +
-          '<button class="btn btn-soft st-quiet" data-act="stFbModal">' + I('sliders') + (cfg ? 'Edit Firebase config' : 'Connect Firebase') + '</button>' +
-          (hcAvail ? '<button class="btn btn-soft" data-act="stHcSync">' + I('heart') + 'Sync Samsung Health</button>' : '<span class="muted small">Samsung Health sync activates automatically in the Android app (via Health Connect).</span>') +
+            : cfg && PlannerSync.getMode() === 'cloud' ? '<button class="btn btn-soft st-main" data-act="stSignIn">Sign in with Google</button>' : '') +
+          '<button class="btn btn-soft st-quiet" data-act="storageOpen">' + I('sliders') + 'Storage preferences</button>' +
+          (hcAvail ? '<button class="btn btn-soft" data-act="stHcSync">' + I('heart') + 'Sync Samsung Health</button>' : '<span class="muted small">Enter health data manually on the web. Health Connect is available only in the Android app.</span>') +
         '</div>' +
         (hcLast ? '<p class="muted small" style="margin-top:8px">Last Health Connect sync: ' + esc(niceDate(hcLast.at)) + ' (' + hcLast.days + ' days updated).</p>' : '')
     };
@@ -88,21 +89,19 @@
       { title: A.T('How it looks'), span: 12, leaf: 'L', cls: 'st-look', aside: '<span class="muted small">Changes straight away. Your writing stays put.</span>', body: '<div class="st-picks" role="radiogroup" aria-label="Theme">' + picks + '</div>' + probs },
       syncCard,
       { title: A.T('Your backup'), span: 7, leaf: 'R', cls: 'st-backup', body:
-        '<div class="st-bk-in">' + backupArt() + '<div><p class="st-bk-lead">Everything you tick and write lives in this browser, on this computer. Nothing is sent anywhere.</p>' +
+        '<div class="st-bk-in">' + backupArt() + '<div><p class="st-bk-lead">Your planner is saved on this device. If you enable cloud sync, a copy can also be sent to Firebase.</p>' +
         '<ul class="st-stats">' + st.map(function (x) { return '<li><b>' + x[0] + '</b> ' + x[1] + '</li>'; }).join('') + '</ul>' +
         '<p class="st-last">' + I('clock') + (o.lastBackup ? 'Last backup ' + niceDate(o.lastBackup) + '.' : 'No backup yet. It takes a second.') + '</p></div></div>' +
         '<div class="btn-row st-bk-btns"><button class="btn btn-soft st-main" data-act="stExport">' + I('download') + 'Download backup</button>' +
         '<button class="btn btn-soft st-quiet" data-act="stPick">' + I('upload') + 'Restore a backup</button><input type="file" id="st-file" accept=".json,application/json" data-in="stImport" hidden></div>' +
         '<p class="muted small">Tip: download one now and then, or to move your planner to another computer.</p>' },
       { title: A.T('Start fresh'), span: 5, leaf: 'R', cls: 'st-fresh', body:
-        '<p>Clears your ticks, writing and lists in this browser, so you can begin again.</p><p class="muted small">Your plan itself (goals, habits, theme) stays, because it lives in my-planner.js.</p>' +
+        '<p>Clears your ticks, writing and lists in this browser, so you can begin again.</p><p class="muted small">Your plan and theme stay in place.</p>' +
         '<button class="btn st-danger" data-act="stResetOpen">' + I('close') + 'Clear my tracking...</button>' +
         (undo ? '<div class="st-undo"><p class="small">A safety copy from ' + esc(niceDate(JSON.parse(undo).at)) + ' is kept.</p><button class="btn btn-soft" data-act="stUndo">' + I('left') + 'Bring it back</button></div>' : '') },
-      { title: A.T(P.demo ? 'This is the demo' : 'Made for ' + P.name), span: 12, leaf: 'L', cls: 'st-help', body:
-        '<div class="st-help-in"><div><p>' + (P.demo ? 'You are looking at Maya\'s demo planner. To make your own, open Claude Code in this folder and say <b>"make my planner"</b>.' : 'To change anything, open Claude Code in this folder and just ask. A few ideas:') + '</p>' +
-        '<div class="st-asks">' + ['add a habit: stretch for 5 minutes', 'switch to Summit', 'add mum\'s birthday on 14 March', 'add a trip to Rome in May', 'make it more purple'].map(function (q) { return '<button class="st-ask" data-act="stCopy" data-q="' + esc(q) + '" aria-label="Copy: ' + esc(q) + '">"' + esc(q) + '"' + I('pen') + '</button>'; }).join('') + '</div>' +
-        '<p class="muted small">Tap one to copy it.</p></div>' +
-        '<div class="st-help-r"><button class="btn btn-soft" data-act="stWelcome">' + I('spark') + 'Show the welcome again</button><p class="muted small">Private by design. No account, no tracking, no uploads.</p></div></div>' }];
+      { title: 'Help and guides', span: 12, leaf: 'L', cls: 'st-help', body:
+        '<div class="st-help-in"><div><p>Feature guides appear as you explore the planner.</p></div>' +
+        '<div class="st-help-r"><button class="btn btn-soft" data-act="stWelcome">' + I('spark') + 'Replay feature guides</button><p class="muted small">Explore tips as you visit each section.</p></div></div>' }];
     return A.page({ title: A.T('Settings and backup'), sub: P.demo ? 'Make it look how you like, and keep a copy of everything safe.' : 'Your planner, made for ' + esc(P.name) + '. Make it look how you like, and keep a copy safe.', cards: cards });
   } });
 
@@ -112,7 +111,7 @@
     C.store.obj('settings').theme = t; A.save();
     try { var u = new URL(location.href); if (u.searchParams.has('theme')) { u.searchParams.delete('theme'); history.replaceState(null, '', u.toString()); } } catch (e) { }
     var root = document.documentElement, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function swap() { A.P.theme = t; root.setAttribute('data-theme', t); A.render(); var b = document.querySelector('.st-pick.on'); if (b) { b.focus({ preventScroll: true }); A.sparkle(b, true); } A.toast({ meadow: 'Meadow it is. Fresh air.', blush: 'Blush it is. Pen at the ready.', summit: 'Summit it is. Onwards and upwards.' }[t]); }
+    function swap() { A.P.theme = t; root.setAttribute('data-theme', t); A.render(); var b = document.querySelector('.st-pick.on'); if (b) { b.focus({ preventScroll: true }); A.sparkle(b, true); } A.toast(t.charAt(0).toUpperCase() + t.slice(1) + ' theme applied.'); }
     if (reduce) { swap(); return; }
     root.classList.add('st-anim', 'st-fading'); setTimeout(function () { swap(); setTimeout(function () { root.classList.remove('st-fading'); setTimeout(function () { root.classList.remove('st-anim'); }, 260); }, 30); }, 220);
   };
@@ -177,25 +176,6 @@
   };
 
   // ---------- Firebase sync & Health Connect ----------
-  A.act.stFbModal = function () {
-    var cur = window.PlannerSync ? window.PlannerSync.getConfig() : null;
-    A.modal('<h2 class="ct">' + A.T('Firebase Firestore config') + '</h2>' +
-      '<p class="muted small">Paste your Firebase Web app config JSON from the Firebase Console (Spark free tier). It stays only in this browser.</p>' +
-      '<textarea id="st-fb-json" rows="7" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}\'>' + esc(cur ? JSON.stringify(cur, null, 2) : '') + '</textarea>' +
-      '<div class="btn-row"><button class="btn btn-soft st-main" data-act="stFbSave">Save config</button><button class="btn btn-quiet" data-act="closeModal">Cancel</button></div>');
-  };
-  A.act.stFbSave = function () {
-    var el = document.getElementById('st-fb-json');
-    try {
-      var res = window.PlannerSync.saveConfig(el ? el.value : '');
-      A.act.closeModal();
-      if (res.cleared) { A.toast('Firebase sync disconnected'); return; }
-      window.PlannerSync.init();
-      A.toast('Firebase config saved. Sign in to start syncing.');
-    } catch (e) {
-      A.toast('Invalid JSON: ' + e.message);
-    }
-  };
   A.act.stSignIn = function () {
     window.PlannerSync.signIn().then(function () { A.render(); A.toast('Signed in. Syncing…'); }).catch(function (e) { A.toast(e.message || 'Sign-in failed'); });
   };
@@ -242,12 +222,12 @@
     w.addEventListener('click', function (e) { var b = e.target.closest('[data-wl]'); if (b) close(b.getAttribute('data-wl')); else if (e.target === w) close(); });
   }
   A.showWelcome = welcome;
-  A.act.stWelcome = function () { welcome(); };
+  A.act.stWelcome = function () { if (A.replayGuides) A.replayGuides(); else welcome(); };
   // show it once on a person's own new planner (never on the demo unless ?welcome is in the address)
   var start = A.start;
   A.start = function () {
     start.apply(this, arguments);
     var q = C.query.has('welcome');
-    if (q || (!A.P.demo && !ls(WELCOMED))) setTimeout(welcome, q ? 50 : 500);
+    if (q) setTimeout(welcome, 50);
   };
 })();

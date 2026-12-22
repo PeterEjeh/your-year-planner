@@ -2,7 +2,7 @@
    Used by the app, and by tools/check.js if Node is installed. */
 (function (root) {
   var COLORS = ['blue', 'pink', 'lilac', 'sage', 'sand', 'peach'];
-  var THEMES = ['meadow', 'blush', 'summit'];
+  var THEMES = ['meadow', 'blush', 'summit', 'ocean', 'lavender', 'ember'];
   function check(p) {
     var out = [];
     function bad(m) { out.push(m); }

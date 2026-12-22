@@ -64,9 +64,36 @@ a { color: inherit; text-decoration: none; }
 .btn-soft:hover { background: var(--btn-hover); }
 .btn-on { background: var(--btn-on); color: var(--btn-on-ink); }
 .btn-quiet { color: var(--ink-2); padding-left: 0; }
-.btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn-row { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 .icon-btn { width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 50%; color: var(--ink-2); transition: background .2s; }
 .icon-btn:hover { background: var(--nav-hover); color: var(--ink); }
+
+/* Shared placement for card actions and first-run controls. */
+.ch { align-items: center; }
+.ch-aside { margin-inline-start: auto; flex: 0 1 auto; text-align: end; }
+.feature-guide { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; margin: 0 0 16px; border: 1px solid var(--line); border-radius: var(--radius-tile);
+  background: var(--card); }
+.feature-guide p { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; }
+.feature-guide .btn { flex: none; padding: 8px 12px; }
+.profile-fields { display: grid; gap: 12px; margin: 16px 0; }
+.profile-fields label { display: grid; gap: 5px; font-weight: 600; }
+.profile-action { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.profile-wizard { padding-top: 8px; }
+.wizard-progress { color: var(--ink-2); font-size: 12px; font-weight: 600; letter-spacing: .04em; margin: 0 0 12px; }
+.wizard-actions { margin-top: 22px; }
+.wizard-summary { background: var(--field); border-radius: var(--radius-tile); padding: 10px 16px; margin-top: 16px; }
+.wizard-summary p { display: flex; justify-content: space-between; gap: 12px; margin: 5px 0; }
+.storage-options { border: 1px solid var(--line); border-radius: var(--radius-tile); padding: 12px; margin: 12px 0; min-width: 0; }
+.storage-options legend { padding: 0 5px; font-weight: 600; }
+.storage-options label { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px; cursor: pointer; }
+.storage-options input { margin-top: 5px; accent-color: var(--btn-on); }
+.storage-options span, .storage-options small { display: block; }
+.storage-options small { color: var(--ink-2); line-height: 1.45; }
+@media (max-width: 520px) {
+  .feature-guide { align-items: flex-start; }
+  .btn-row .btn { min-height: 44px; }
+}
 
 /* the tick: a drawn check that strokes in */
 .tick { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.6px solid var(--tick-line); display: inline-grid; place-items: center; transition: background .25s, border-color .25s, transform .25s cubic-bezier(.3, 1.6, .5, 1); background: var(--tick-bg, transparent); }

@@ -1,5 +1,5 @@
 /* Service Worker for Your Year Planner — offline-first app shell caching. */
-var CACHE = 'yyp-v1';
+var CACHE = 'yyp-v3';
 var SHELL = [
   './',
   './index.html',
@@ -14,13 +14,17 @@ var SHELL = [
   './app/main.js',
   './app/kit.js',
   './app/seed.js',
+  './app/experience.js',
+  './app/health-bridge.js',
   './app/sync.js',
+  './app/firebase-config.js',
   './app/icon-192.svg',
   './app/icon-512.svg',
   './themes/meadow.css',
   './themes/blush.css',
   './themes/summit.css',
-  './themes/custom.css'
+  './themes/custom.css',
+  './themes/collections.css'
 ];
 
 self.addEventListener('install', function (e) {

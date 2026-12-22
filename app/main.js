@@ -214,7 +214,7 @@
     if (P.demo && App.seedDemo) App.seedDemo(P, S);
     var st = S.state.settings || {};
     var theme = C.query.get('theme') || st.theme || P.theme;
-    P.theme = ['meadow', 'blush', 'summit'].indexOf(theme) >= 0 ? theme : 'meadow';
+    P.theme = C.THEMES.indexOf(theme) >= 0 ? theme : 'meadow';
     document.documentElement.setAttribute('data-theme', P.theme);
     document.documentElement.classList.toggle('custom', !!P.custom_colors);
     App.problems = problems || [];

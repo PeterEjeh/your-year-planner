@@ -135,12 +135,12 @@
 
   // ---------- render ----------
   A.screen('learning', { nav: 'Learning', title: 'Learning', icon: 'sprout', group: 'life', rank: 5, when: A.on('learning'), render: function (P) {
-    var s = D(), th = theme(), L = LEVELS[th], t = C.today();
+    var s = D(), th = theme(), L = LEVELS[th] || LEVELS.meadow, t = C.today();
     var wk = s.log.filter(function (e) { var dd = C.diffDays(C.parse(e.d), t); return dd >= 0 && dd < 7; });
     var days = Object.keys(byDay(wk)).length, sk = streak(s.log), mastered = s.skills.filter(function (k) { return level(k) === 4; }).length;
     var heroLine = !s.log.length ? 'Your first practice is the hardest one. Log it below and watch it grow.' :
       sk > 1 ? 'You have practised ' + sk + ' days in a row. Lovely and steady.' : days ? 'You showed up on ' + days + ' day' + (days === 1 ? '' : 's') + ' this week.' : 'A quiet week so far. Ten minutes counts.';
-    var stripTitle = { meadow: 'Your practice garden', blush: 'tally of the fortnight', summit: 'Last 14 days' }[th];
+    var stripTitle = { meadow: 'Your practice garden', blush: 'tally of the fortnight', summit: 'Last 14 days' }[th] || 'Last 14 days';
     var hero = { span: 12, leaf: 'L', cls: 'ln-hero', body:
       '<div class="ln-hero-l"><p class="ln-kicker">' + (th === 'summit' ? 'Trail log' : th === 'blush' ? 'this week' : 'This week') + '</p>' +
       '<p class="ln-big"><b>' + wk.length + '</b> <span>practice session' + (wk.length === 1 ? '' : 's') + '</span></p><p class="ln-line">' + esc(heroLine) + '</p>' +
@@ -187,7 +187,7 @@
     var u = A._lnUp; A._lnUp = null;
     if (!u) return;
     var card = main.querySelector('#ln-' + u.id); if (!card) return;
-    var L = LEVELS[theme()], b = document.createElement('div');
+    var L = LEVELS[theme()] || LEVELS.meadow, b = document.createElement('div');
     b.className = 'ln-pop'; b.setAttribute('role', 'status');
     b.innerHTML = '<span>' + (u.lv === 4 ? (theme() === 'summit' ? 'Summit reached' : 'Finished') : theme() === 'blush' ? 'a new chapter' : 'Level up') + '</span><b>' + esc(L[u.lv]) + '</b>';
     card.appendChild(b); card.classList.add('ln-up');
@@ -201,7 +201,7 @@
     k.done = Math.max(0, Math.min(k.total, k.done + n));
     if (n > 0) s.log.push({ id: uid(), d: C.todayIso(), sk: k.id, n: n, note: note || '' });
     var after = level(k);
-    if (after > before) { A._lnUp = { id: k.id, lv: after }; A.toast(after === 4 ? k.name + ': all done. What a thing to have learned.' : k.name + ' reached ' + LEVELS[theme()][after] + '.'); }
+    if (after > before) { A._lnUp = { id: k.id, lv: after }; A.toast(after === 4 ? k.name + ': all done. What a thing to have learned.' : k.name + ' reached ' + (LEVELS[theme()] || LEVELS.meadow)[after] + '.'); }
     A.save(); A.render();
   }
   A.act.lnStep = function (el) {

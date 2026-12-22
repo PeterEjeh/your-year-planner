@@ -1,7 +1,6 @@
-/* Firebase Firestore (Spark free tier) offline-first sync adapter + Android widget snapshot publisher.
-   Config is read from window.FIREBASE_CONFIG or localStorage['yyp.firebase'] (set in Settings). */
+/* Optional Firestore sync and Android widget snapshots. Configuration is shared by the app. */
 (function () {
-  var CFG_KEY = 'yyp.firebase';
+  var MODE_KEY = 'yyp.storageMode';
   var STATUS_CB = [];
   var db = null, auth = null, user = null, unsub = null, pushTimer = null, applyingRemote = false;
   var status = { state: 'local', label: 'Local only (sync not set up)', lastSync: null, email: null, error: null };
@@ -12,29 +11,29 @@
   }
 
   function getConfig() {
-    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.projectId) return window.FIREBASE_CONFIG;
-    try {
-      var raw = localStorage.getItem(CFG_KEY);
-      if (!raw) return null;
-      var parsed = JSON.parse(raw);
-      return parsed && parsed.projectId && parsed.apiKey ? parsed : null;
-    } catch (e) { return null; }
+    var cfg = window.FIREBASE_CONFIG;
+    return cfg && cfg.projectId && cfg.apiKey ? cfg : null;
   }
 
-  function saveConfig(rawText) {
-    var txt = String(rawText || '').trim();
-    if (!txt) {
-      localStorage.removeItem(CFG_KEY);
+  function getMode() {
+    try { return localStorage.getItem(MODE_KEY) === 'cloud' ? 'cloud' : 'local'; } catch (_) { return 'local'; }
+  }
+
+  function setMode(mode) {
+    var next = mode === 'cloud' ? 'cloud' : 'local';
+    if (next === 'cloud' && !getConfig()) return false;
+    if (next === getMode()) return true;
+    localStorage.setItem(MODE_KEY, next);
+    if (next === 'local') {
+      clearTimeout(pushTimer);
       disconnect();
-      emit({ state: 'local', label: 'Local only (sync not set up)', email: null, error: null });
-      return { ok: true, cleared: true };
+      if (auth) auth.signOut().catch(function () {});
+      emit({ state: 'local', label: 'On this device', email: null, error: null });
+    } else {
+      emit({ state: 'signed-out', label: 'Cloud selected', email: null, error: null });
+      ensureFirebase();
     }
-    var obj = JSON.parse(txt);
-    if (!obj || !obj.apiKey || !obj.projectId) {
-      throw new Error('Firebase config must include at least "apiKey" and "projectId".');
-    }
-    localStorage.setItem(CFG_KEY, JSON.stringify(obj));
-    return { ok: true, config: obj };
+    return true;
   }
 
   function loadScript(src) {
@@ -50,6 +49,7 @@
   }
 
   function ensureFirebase() {
+    if (getMode() !== 'cloud') return Promise.resolve(false);
     var cfg = getConfig();
     if (!cfg) return Promise.resolve(false);
     if (db && auth) return Promise.resolve(true);
@@ -58,12 +58,14 @@
       .then(function () { return loadScript(base + 'firebase-auth-compat.js'); })
       .then(function () { return loadScript(base + 'firebase-firestore-compat.js'); })
       .then(function () {
+        if (getMode() !== 'cloud') return false;
         if (!window.firebase.apps.length) window.firebase.initializeApp(cfg);
         auth = window.firebase.auth();
         db = window.firebase.firestore();
         // Enable built-in offline persistence on Web & WebView
         db.enablePersistence({ synchronizeTabs: true }).catch(function () {});
         auth.onAuthStateChanged(function (u) {
+          if (getMode() !== 'cloud') return;
           user = u || null;
           if (user) {
             emit({ state: 'syncing', label: 'Connecting…', email: user.email || user.displayName || 'Signed in', error: null });
@@ -81,7 +83,7 @@
   }
 
   function docRef() {
-    return db && user ? db.collection('users').doc(user.uid).collection('planner').doc('state') : null;
+    return getMode() === 'cloud' && db && user ? db.collection('users').doc(user.uid).collection('planner').doc('state') : null;
   }
 
   // Merge remote state into local state without losing concurrent edits on different days
@@ -173,7 +175,7 @@
 
   function signIn() {
     return ensureFirebase().then(function (ok) {
-      if (!ok || !auth) throw new Error('Paste your Firebase config in Settings first.');
+      if (!ok || !auth) throw new Error('Cloud sync is not available.');
       var provider = new window.firebase.auth.GoogleAuthProvider();
       return auth.signInWithPopup(provider).catch(function () {
         return auth.signInWithRedirect(provider);
@@ -235,9 +237,11 @@
 
   window.PlannerSync = {
     getConfig: getConfig,
-    saveConfig: saveConfig,
+    getMode: getMode,
+    setMode: setMode,
     init: function () {
-      if (getConfig()) ensureFirebase();
+      if (getMode() === 'cloud' && getConfig()) ensureFirebase();
+      else emit({ state: 'local', label: 'On this device', email: null, error: null });
       pushWidgetSnapshot();
     },
     signIn: signIn,
