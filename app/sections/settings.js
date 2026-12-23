@@ -73,6 +73,7 @@
     var cfg = window.PlannerSync ? window.PlannerSync.getConfig() : null;
     var hcAvail = window.HealthBridge && window.HealthBridge.isAvailable();
     var hcLast = window.HealthBridge ? window.HealthBridge.lastSync() : null;
+    var hcMessage = window.HealthBridge ? window.HealthBridge.lastMessage() : '';
     var syncCard = {
       title: A.T('Storage & sync'), span: 12, leaf: 'R', cls: 'st-sync',
       aside: '<span class="pill st-sync-pill st-s-' + esc(sync.state) + '">' + esc(sync.label) + '</span>',
@@ -83,6 +84,7 @@
           '<button class="btn btn-soft st-quiet" data-act="storageOpen">' + I('sliders') + 'Storage preferences</button>' +
           (hcAvail ? '<button class="btn btn-soft" data-act="stHcSync">' + I('heart') + 'Sync Samsung Health</button>' : '<span class="muted small">Enter health data manually on the web. Health Connect is available only in the Android app.</span>') +
         '</div>' +
+        (hcMessage ? '<p class="note warn" role="status">' + esc(hcMessage) + '</p>' : '') +
         (hcLast ? '<p class="muted small" style="margin-top:8px">Last Health Connect sync: ' + esc(niceDate(hcLast.at)) + ' (' + hcLast.days + ' days updated).</p>' : '')
     };
     var cards = [
@@ -185,9 +187,15 @@
   A.act.stSyncNow = function () {
     window.PlannerSync.syncNow().then(function (ok) { A.toast(ok ? 'Synced with Firebase' : 'Offline — saved locally'); A.render(); });
   };
-  A.act.stHcSync = function () {
+  A.act.stHcSync = function (el) {
     if (!window.HealthBridge) return;
-    window.HealthBridge.syncDays(14).then(function (m) { A.toast('Synced ' + m.days + ' days from Samsung Health'); }).catch(function (e) { A.toast(e.message); });
+    if (el && el.disabled) return;
+    if (el) { el.disabled = true; el.textContent = 'Syncing…'; }
+    window.HealthBridge.syncDays(14).then(function (m) {
+      A.toast('Synced ' + m.days + ' days from Samsung Health');
+    }).catch(function () {
+      A.toast('Health sync needs attention. See Settings for details.');
+    }).finally(function () { A.render(); });
   };
 
   // ---------- first-run welcome ----------
