@@ -1,5 +1,5 @@
 /* Service Worker for Your Year Planner — offline-first app shell caching. */
-var CACHE = 'yyp-v6';
+var CACHE = 'yyp-v9';
 var SHELL = [
   './',
   './index.html',
@@ -16,11 +16,23 @@ var SHELL = [
   './app/kit.js',
   './app/seed.js',
   './app/experience.js',
+  './app/planning/engine.js',
+  './app/sections/planner-assistant.js',
+  './app/sections/planner-assistant.css',
   './app/health-bridge.js',
   './app/sync.js',
   './app/firebase-config.js',
   './app/icon-192.svg',
   './app/icon-512.svg',
+  './app/brand-mark.svg',
+  './app/brand-lockup.svg',
+  './app/favicon.svg',
+  './app/favicon.ico',
+  './app/apple-touch-icon.png',
+  './app/icon-192.png',
+  './app/icon-512.png',
+  './app/maskable-192.png',
+  './app/maskable-512.png',
   './themes/meadow.css',
   './themes/blush.css',
   './themes/summit.css',

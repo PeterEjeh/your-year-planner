@@ -1,0 +1,9 @@
+.pa-wizard { padding-top: 4px; }
+.pa-fields { display: grid; gap: 12px; margin: 16px 0; }
+.pa-field { display: grid; gap: 5px; min-width: 0; font-weight: 600; }
+.pa-field input, .pa-field select, .pa-field textarea { width: 100%; min-width: 0; font-weight: 400; }
+.pa-check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.pa-check input { flex: none; accent-color: var(--btn-on); }
+.pa-check small { display: block; color: var(--ink-2); }
+.pa-actions { margin-top: 20px; }
+.profile-action { gap: 10px; flex-wrap: wrap; }

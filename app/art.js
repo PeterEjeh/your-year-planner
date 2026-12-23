@@ -282,6 +282,32 @@
       '<path d="M214 116 c-4 -6 4 -10 0 -18 M230 116 c-4 -6 4 -10 0 -18" stroke="#C7AFA0" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
       '<path d="M250 40 L250 80 M236 56 C 246 54 250 60 250 66 M264 50 C 256 50 250 56 250 62" stroke="#6E9C72" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="238" y="80" width="24" height="22" rx="4" fill="#C77B62"/>';
   };
+  SC.conference = function (id) {
+    var audience = '';
+    [[30, 186, '#506C7B'], [86, 197, '#657E87'], [143, 188, '#536F72'],
+      [201, 199, '#718790'], [264, 185, '#526C79']].forEach(function (p) {
+      audience += '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' +
+        '<circle cy="-13" r="9" fill="' + p[2] + '"/>' +
+        '<path d="M-19 20 V8 C-19 -2 -10 -6 0 -6 C10 -6 19 -2 19 8 V20Z" fill="' + p[2] + '"/>' +
+        '<path d="M-15 11 Q0 4 15 11" fill="none" stroke="#A3B7B8" stroke-width="2" opacity=".5"/></g>';
+    });
+    return '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#DDE8EC"/><stop offset="1" stop-color="#F4DDCA"/></linearGradient></defs>' +
+      '<rect width="300" height="230" fill="url(#' + id + 'a)"/>' +
+      '<path d="M0 0 H31 V145 H0Z M269 0 H300 V145 H269Z" fill="#B2C4CA"/>' +
+      '<rect x="48" y="24" width="204" height="105" rx="5" fill="#78939B"/>' +
+      '<rect x="54" y="30" width="192" height="93" rx="2" fill="#FCF3E1"/>' +
+      '<circle cx="92" cy="73" r="19" fill="#86AAA1"/>' +
+      '<path d="M92 73 L92 54 Q111 54 111 73Z" fill="#E9BA71"/>' +
+      '<path d="M124 58 H212 M124 71 H192 M124 84 H178" stroke="#9BB8B2" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M0 142 H300 V164 H0Z" fill="#BE9277"/><path d="M0 158 H300 V166 H0Z" fill="#9F765F"/>' +
+      '<g transform="translate(224 107)"><circle cy="-9" r="9" fill="#A86D53"/>' +
+      '<path d="M-10 7 Q-8 -1 0 -1 Q9 -1 11 8 L13 32 H-12Z" fill="#527C80"/>' +
+      '<path d="M-7 6 L-19 16 L-28 10" stroke="#A86D53" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+      '<path d="M-6 1 L0 10 L6 1" fill="#F7E6D0"/></g>' +
+      '<path d="M202 128 H242 L236 137 H207Z" fill="#AA7358"/><path d="M209 137 H235 L232 157 H212Z" fill="#C79571"/>' +
+      '<path d="M0 175 Q75 164 150 174 T300 172 V230 H0Z" fill="#91A8AB"/>' + audience;
+  };
   SC.path = function (id) {
     return '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE3C8"/><stop offset="1" stop-color="#F8EEDC"/></linearGradient></defs>' +
       '<rect width="300" height="230" fill="url(#' + id + 'a)"/><circle cx="150" cy="96" r="30" fill="#FFD3A0"/>' +
@@ -326,6 +352,28 @@
       '<path d="M40 222 C 100 192 200 178 300 166" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="8 10" fill="none"/>' +
       roundTree(240, 130, .9, '#5F9C66', '#4E8A58', '#8FC38A', '#8A6A55') + roundTree(40, 142, .8, '#4E8A58', '#5F9C66', '#8FC38A', '#8A6A55') +
       '<path d="M120 150 l70 -10" stroke="#D45F4E" stroke-width="3"/><path d="M120 128 V160 M190 118 V150" stroke="#8A6A55" stroke-width="3"/>';
+  };
+  SC.gym = function (id) {
+    return '<rect width="300" height="230" fill="#DDE8E9"/>' +
+      '<rect x="32" y="18" width="145" height="86" rx="5" fill="#91ABB0"/>' +
+      '<rect x="38" y="24" width="133" height="74" rx="2" fill="#EDF3E8"/>' +
+      '<circle cx="137" cy="46" r="12" fill="#F2C57D"/>' +
+      '<path d="M38 78 Q74 57 108 77 T171 68 V98 H38Z" fill="#A5C5B2"/>' +
+      '<path d="M103 24 V98" stroke="#91ABB0" stroke-width="4"/>' +
+      '<path d="M0 140 H300 V230 H0Z" fill="#B9A18D"/>' +
+      '<path d="M0 148 H300 M0 191 H300 M70 148 L50 230 M222 148 L250 230" stroke="#A48B78" stroke-width="2" fill="none"/>' +
+      '<path d="M163 119 H256 L270 130 H151Z" fill="#557D80"/>' +
+      '<path d="M160 130 L155 157 M255 130 L264 157 M150 157 H169 M255 157 H274" stroke="#596D73" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+      '<path d="M22 202 Q150 188 278 202 L290 218 H10Z" fill="#839E9D"/>' +
+      '<rect x="53" y="170" width="194" height="10" rx="5" fill="#687F86"/>' +
+      '<rect x="110" y="170" width="80" height="10" rx="5" fill="#C3D0CE"/>' +
+      '<rect x="55" y="153" width="19" height="44" rx="5" fill="#55777A"/>' +
+      '<rect x="72" y="145" width="24" height="60" rx="6" fill="#43666B"/>' +
+      '<rect x="94" y="150" width="17" height="50" rx="5" fill="#6F9191"/>' +
+      '<rect x="189" y="150" width="17" height="50" rx="5" fill="#6F9191"/>' +
+      '<rect x="204" y="145" width="24" height="60" rx="6" fill="#43666B"/>' +
+      '<rect x="226" y="153" width="19" height="44" rx="5" fill="#55777A"/>' +
+      '<path d="M79 153 V196 M211 153 V196" stroke="#89A7A3" stroke-width="3" stroke-linecap="round"/>';
   };
   SC.desert = function (id) {
     return '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C9A6"/><stop offset="1" stop-color="#FBE7CB"/></linearGradient></defs>' +

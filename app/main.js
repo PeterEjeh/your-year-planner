@@ -134,7 +134,8 @@
     var id = App.current(), sc = App.screens[id], main = document.getElementById('main');
     var y = main.scrollTop, again = App._same === id;
     // re-rendering the same screen (after a tick or an edit) skips the entrance fade, so nothing flickers
-    main.innerHTML = '<div class="view view-' + id + (again ? ' again' : '') + '">' + sc.render(P) + '</div>';
+    var mobileBrand = '<a class="mobile-brand" href="#/today"><img src="app/brand-mark.svg" alt="" width="32" height="32"><span>' + C.PRODUCT_NAME + '</span></a>';
+    main.innerHTML = '<div class="view view-' + id + (again ? ' again' : '') + '">' + mobileBrand + sc.render(P) + '</div>';
     if (App._same === id) main.scrollTop = y; else main.scrollTop = 0;
     App._same = id;
     document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === id); a.setAttribute('aria-current', a.getAttribute('data-nav') === id ? 'page' : 'false'); });
@@ -162,7 +163,7 @@
       '<button data-act="more">' + I('sliders') + '<span>More</span></button>';
     var ys = P.year;
     document.getElementById('app').innerHTML =
-      '<aside class="side"><a class="brand" href="#/today"><span class="brand-year">' + ys + '</span><span class="brand-name">' + C.PRODUCT_NAME + '</span></a>' +
+      '<aside class="side"><a class="brand" href="#/today"><img class="brand-mark" src="app/brand-mark.svg" alt="" width="44" height="44"><span class="brand-label"><span class="brand-name">' + C.PRODUCT_NAME + '</span><span class="brand-year">' + ys + ' planner</span></span></a>' +
       '<nav class="nav" aria-label="Sections">' + nav + '</nav>' +
       '<a class="nav-settings" href="#/settings" data-nav="settings">' + I('sliders') + '<span>Settings and backup</span></a></aside>' +
       '<main class="main" id="main" tabindex="-1"></main>' +

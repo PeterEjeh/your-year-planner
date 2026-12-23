@@ -34,6 +34,16 @@
     }
     return s;
   }
+  A.addPlannedBooks = function (items) {
+    if (!A.P.mod.books) return 0;
+    var shelf = D().books, added = 0;
+    items.forEach(function (item) {
+      if (!item.title || shelf.some(function (b) { return b.title.toLowerCase() === item.title.toLowerCase(); })) return;
+      var b = clean(item); b.src = null; shelf.push(b); added++;
+    });
+    if (added) A.save();
+    return added;
+  };
   // kept for Year in review, which counts finished books
   A.books = function () { return D().books.map(function (b, i) { return { i: i, id: b.id, title: b.title, status: b.status }; }); };
   function book(id) { return D().books.filter(function (b) { return b.id === id; })[0]; }

@@ -92,9 +92,10 @@
         '<p><b>Goals</b> ' + count(draft.goals) + '</p><p><b>Habits</b> ' + count(draft.habits) + '</p>' +
         '<p><b>Storage</b> ' + (draft.mode === 'cloud' ? 'Cloud sync' : 'On this device') + '</p></div>';
     }
-    A.modal('<div class="profile-wizard"><p class="wizard-progress">' + (step === 0 ? 'Getting started' : step === 5 ? 'Review' : 'Step ' + step + ' of 4') + '</p>' +
+    A.modal('<div class="profile-wizard">' + (step === 0 ? '<img class="welcome-mark" src="app/brand-mark.svg" alt="" width="56" height="56">' : '') + '<p class="wizard-progress">' + (step === 0 ? 'Getting started' : step === 5 ? 'Review' : 'Step ' + step + ' of 4') + '</p>' +
       '<h2 class="ct">' + titles[step] + '</h2><p class="muted">' + descriptions[step] + '</p>' +
       (field ? '<div class="profile-fields">' + field + '</div>' : '') +
+      (step === 2 && !C.store.state.profile && A.openPlannerAssistant ? '<p><button class="btn btn-soft" data-act="profileGuided">Build a guided plan</button></p>' : '') +
       '<div class="btn-row wizard-actions">' +
       (step > 0 ? '<button class="btn btn-quiet" data-act="profileBack">Back</button>' : '') +
       (step === 0 ? '<button class="btn btn-quiet" data-act="profileSkipAll">Skip setup</button>' : step < 5 ? '<button class="btn btn-quiet" data-act="profileSkip">Skip step</button>' : '') +
@@ -108,6 +109,25 @@
   A.act.profileBack = function () { capture(); step = Math.max(0, step - 1); showStep(); };
   A.act.profileSkipAll = function () { step = 5; showStep(); };
   A.act.profileEdit = setup;
+  A.act.profileGuided = function () {
+    capture();
+    function lines(s) { return Array.from(new Set(s.split('\n').map(function (x) { return x.trim(); }).filter(Boolean))); }
+    A.openPlannerAssistant({
+      title: lines(draft.goals)[0] || '',
+      onCancel: showStep,
+      beforeApply: function (plan) {
+        C.store.state.profile = {
+          localProfile: true, name: draft.name.trim() || 'friend', theme: A.P.theme,
+          goals: lines(draft.goals).filter(function (x) { return !plan.includeGoal || x !== lines(draft.goals)[0]; }).map(function (title) {
+            return { id: GFX.uid('g'), title: title };
+          }),
+          habits: lines(draft.habits).map(function (name) { return { id: GFX.uid('h'), name: name }; })
+        };
+        if (window.PlannerSync && draft.mode !== PlannerSync.getMode()) PlannerSync.setMode(draft.mode);
+      },
+      afterApply: function () { location.reload(); }
+    });
+  };
   A.act.profileSave = function () {
     var name = draft.name.trim() || 'friend';
     function lines(value) { return Array.from(new Set(value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean))); }
@@ -128,8 +148,8 @@
   var settings = A.screens.settings, settingsRender = settings.render;
   settings.render = function () {
     var html = settingsRender.apply(this, arguments);
-    if (!window.PLANNER || !window.PLANNER.localProfile) return html;
-    return '<div class="profile-action"><button class="btn btn-soft" data-act="profileEdit">Edit personal planner</button></div>' + html;
+    return '<div class="profile-action"><button class="btn btn-soft" data-act="paOpen">Create a guided plan</button>' +
+      (window.PLANNER && window.PLANNER.localProfile ? '<button class="btn btn-soft" data-act="profileEdit">Edit personal planner</button>' : '') + '</div>' + html;
   };
   var start = A.start;
   A.start = function () {

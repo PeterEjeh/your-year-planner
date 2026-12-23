@@ -39,6 +39,20 @@
     S.hab_seen = seen;
     A.save();
   }
+  A.addPlannedHabits = function (items) {
+    var added = 0;
+    items.forEach(function (item) {
+      var name = String(item.name || '').trim().slice(0, 40);
+      if (!name || A.P.habits.some(function (h) { return h.name.toLowerCase() === name.toLowerCase(); })) return;
+      var base = C.slug(name), id = base, n = 2;
+      while (find(id)) id = base + '-' + n++;
+      A.P.habits.push({ id: id, name: name, per: item.per === 'week' ? 'week' : 'day',
+        times: 1, icon: 'spark', color: C.COLORS[A.P.habits.length % C.COLORS.length] });
+      added++;
+    });
+    if (added) persist();
+    return added;
+  };
 
   // ---------- numbers ----------
   function done(h, iso) { return A.habitDone(h, iso); }
