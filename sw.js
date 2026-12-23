@@ -1,5 +1,5 @@
 /* Service Worker for Your Year Planner — offline-first app shell caching. */
-var CACHE = 'yyp-v4';
+var CACHE = 'yyp-v5';
 var SHELL = [
   './',
   './index.html',
@@ -27,6 +27,18 @@ var SHELL = [
   './themes/custom.css',
   './themes/collections.css'
 ];
+
+// The section styles and scripts are part of the offline app shell too.
+['today', 'year', 'goals-fx', 'goals', 'habits', 'vision', 'journal', 'review',
+ 'settings', 'lookback', 'wheel', 'travel', 'things', 'months', 'review-year',
+ 'money', 'health', 'people', 'home', 'learning', 'library', 'gratitude'].forEach(function (name) {
+  SHELL.push('./app/sections/' + name + '.css');
+});
+['today', 'year-kit', 'year', 'goals-fx', 'goals', 'habits', 'vision', 'journal',
+ 'review', 'settings', 'lookback', 'wheel', 'travel', 'things', 'months', 'review-year',
+ 'money', 'health', 'people', 'home', 'learning', 'library', 'gratitude'].forEach(function (name) {
+  SHELL.push('./app/sections/' + name + '.js');
+});
 
 self.addEventListener('install', function (e) {
   e.waitUntil(

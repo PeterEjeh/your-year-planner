@@ -39,7 +39,7 @@
   };
   function meadowHero(P) {
     var t = viewDate(), ph = C.phase(), summit = P.theme === 'summit';
-    return '<div class="hero phase-' + ph + '">' + (summit ? ArtS.hero({ phase: ph, lamps: lampList(P), compact: window.innerWidth < 640 }) : Art.meadow({ phase: ph, flowers: heroFlowers(P), compact: window.innerWidth < 640 })) +
+    return '<div class="hero phase-' + ph + '">' + (summit ? ArtS.hero({ phase: ph, lamps: lampList(P), compact: window.innerWidth < 640, separateSky: true }) : Art.meadow({ phase: ph, flowers: heroFlowers(P), compact: window.innerWidth < 640, separateSky: true })) + Art.celestial(ph) +
       '<div class="hero-text"><p class="hero-date">' + C.nice(t) + '</p>' +
       '<h1 class="hero-greet">' + (dayOffset === 0 ? C.greeting() + ', ' + esc(P.name) : 'Looking back') + '</h1>' +
       '<div class="hero-meta">' + dayNav() + '<span class="pill">' + yearLine(P) + '</span>' + (P.word ? '<span class="pill pill-soft">Your word: ' + esc(P.word) + '</span>' : '') + '</div></div></div>';
@@ -71,7 +71,7 @@
     for (var i = 0; i < 3; i++) {
       var it = list[i] || {};
       rows += '<li class="t3' + (it.d ? ' done' : '') + '"><button class="t3-check" data-act="top3" data-i="' + i + '" aria-label="Mark done">' + A.check(it.d) + '</button>' +
-        '<input class="t3-in" value="' + esc(it.t || '') + '" placeholder="' + ['The one thing that matters most', 'Something kind for future you', 'A small win'][i] + '" data-in="top3text" data-live="top3text" data-i="' + i + '" aria-label="Priority ' + (i + 1) + '"></li>';
+        '<input class="t3-in" value="' + esc(it.t || '') + '" placeholder="' + ['Top priority', 'Something kind', 'A small win'][i] + '" data-in="top3text" data-live="top3text" data-i="' + i + '" aria-label="Priority ' + (i + 1) + '"></li>';
     }
     return '<ol class="t3-list">' + rows + '</ol>' + carry;
   }

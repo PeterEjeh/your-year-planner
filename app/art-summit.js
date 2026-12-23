@@ -59,8 +59,8 @@
       for (var i = 0; i < 70; i++) { var x = (i * 173.3) % 1440, y = (i * 61.7) % 260 - (o.compact && i % 3 === 0 ? 170 : 0); st += '<circle class="twinkle" style="animation-delay:' + (-i * .37).toFixed(2) + 's" cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + (i % 5 === 0 ? 1.6 : .9) + '" fill="#F3F0E6"/>'; }
       s.push(st);
       s.push('<g class="aurora" filter="url(#' + id + 'blur)" opacity=".7"><path d="M-40 150 C 200 60 420 200 640 110 C 860 20 1060 150 1300 70 L1480 40 L1480 140 C 1260 190 1060 250 860 170 C 640 90 420 260 200 190 C 100 170 20 200 -40 230Z" fill="url(#' + id + 'aur)"/></g>');
-      s.push('<g transform="translate(300 90)"><circle r="22" fill="#F4EEDC"/><circle cx="-9" cy="-5" r="22" fill="' + c.sky[0] + '"/></g>');
-    } else {
+      if (!o.separateSky) s.push('<g transform="translate(300 90)"><circle r="22" fill="#F4EEDC"/><circle cx="-9" cy="-5" r="22" fill="' + c.sky[0] + '"/></g>');
+    } else if (!o.separateSky) {
       var sun = { dawn: [1290, 250, 30], day: [330, 70, 28], golden: [1260, 210, 40] }[ph];
       s.push('<circle cx="' + sun[0] + '" cy="' + sun[1] + '" r="' + sun[2] * 5 + '" fill="url(#' + id + 'sun)"/><circle cx="' + sun[0] + '" cy="' + sun[1] + '" r="' + sun[2] + '" fill="#FFF3D6"/>');
     }

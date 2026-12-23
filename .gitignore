@@ -6,4 +6,7 @@ vision/*
 node_modules/
 www/
 www-android/
+www-hosting/
+hosting-site/
+.firebase/
 android/app/src/main/assets/public/

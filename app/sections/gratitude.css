@@ -3,12 +3,13 @@
 
 /* ---------- all themes (layout) ---------- */
 /* the Today card (rendered by A.gratitudeCard) */
-.grat-row { display: flex; gap: 16px; align-items: flex-end; }
+.grat-row { display: grid; grid-template-columns: minmax(0, 1fr) clamp(36px, 18%, 84px); gap: clamp(6px, 3%, 16px); align-items: center; }
 .grat-in { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
-.gi { display: flex; align-items: center; gap: 10px; }
+.gi { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .gi-n { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--field); font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
-.gi input { background: rgba(255, 255, 255, .6); min-height: 44px; }
-.grat-mini { width: 84px; flex: none; display: block; transition: transform .25s; }
+.gi input { flex: 1; min-width: 0; width: 0; background: rgba(255, 255, 255, .6); min-height: 44px; }
+.grat-mini { width: 100%; display: block; transition: transform .25s; }
+.grat-mini svg { width: 100%; height: auto; }
 .grat-mini:hover { transform: rotate(-4deg); }
 .wobble { animation: gwobble .6s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes gwobble { 30% { transform: rotate(-5deg) scale(1.03); } 60% { transform: rotate(4deg); } }

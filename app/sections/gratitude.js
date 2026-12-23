@@ -5,7 +5,7 @@
   var esc = C.esc, I = Icons.get, A = App;
   var T = A.T, on = A.on;
   var editIso = null, listN = 24, query = '';
-  var PH = ['Something small that was good', 'Someone you are glad of', 'A moment you want to keep'];
+  var PH = ['A good moment', 'Someone you appreciate', 'A small kindness'];
   var NUDGE = ['a smell, a taste, a sound', 'a message that made you smile', 'something your body did today', 'a bit of weather you liked', 'something you finished', 'a kindness, given or received', 'a place you were glad to be', 'something you are looking forward to'];
   function theme() { return A.P.theme; }
   function rnd(i, k) { var x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }

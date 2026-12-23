@@ -115,6 +115,13 @@
     return out;
   };
 
+  // Keep the sky symbol independent of the landscape crop so it never covers the greeting.
+  Art.celestial = function (phase) {
+    var night = phase === 'night', id = uid('sky');
+    return '<svg class="hero-celestial" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><radialGradient id="' + id + '"><stop offset="0" stop-color="' + (night ? '#D7DDFB' : '#FFE5A5') + '" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#' + id + ')"/>' +
+      (night ? '<circle cx="50" cy="50" r="23" fill="#FBF3DC"/><circle cx="44" cy="46" r="4" fill="#EDE3C6"/><circle cx="56" cy="56" r="3" fill="#EDE3C6"/>' : '<circle cx="50" cy="50" r="23" fill="#FFF1C9"/>') + '</svg>';
+  };
+
   Art.meadow = function (o) {
     var phase = o.phase || 'day', c = PH[phase], night = phase === 'night', id = uid('m');
     var s = [];
@@ -137,9 +144,11 @@
       var pts = [[90, 40], [210, 90], [330, 30], [470, 70], [560, 25], [650, 110], [760, 50], [840, 120], [930, 35], [1010, 90], [1090, 30], [1290, 60], [1380, 120], [1330, 190], [1050, 170], [720, 160], [400, 140], [140, 150], [260, 200], [880, 200], [1180, 210], [590, 190]];
       pts.forEach(function (p, i) { st += '<circle class="twinkle" style="animation-delay:' + (-i * 0.73).toFixed(2) + 's" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 === 0 ? 1.8 : 1.1) + '" fill="#FFF7E0"/>'; });
       s.push('<g>' + st + '</g>');
-      s.push('<circle cx="1180" cy="105" r="120" fill="url(#' + id + 'glow)"/>');
-      s.push('<g transform="translate(1180 105)"><circle r="36" fill="#FBF3DC"/><circle cx="-10" cy="-6" r="6" fill="#EDE3C6"/><circle cx="9" cy="10" r="4.5" fill="#EDE3C6"/><circle cx="12" cy="-12" r="3" fill="#EDE3C6"/></g>');
-    } else {
+      if (!o.separateSky) {
+        s.push('<circle cx="1180" cy="105" r="120" fill="url(#' + id + 'glow)"/>');
+        s.push('<g transform="translate(1180 105)"><circle r="36" fill="#FBF3DC"/><circle cx="-10" cy="-6" r="6" fill="#EDE3C6"/><circle cx="9" cy="10" r="4.5" fill="#EDE3C6"/><circle cx="12" cy="-12" r="3" fill="#EDE3C6"/></g>');
+      }
+    } else if (!o.separateSky) {
       var sun = { dawn: [1260, 262, 40, '#FFD9B8'], day: [1185, 108, 40, '#FFF1C9'], golden: [1110, 240, 52, '#FFC98A'] }[phase];
       if (o.compact && phase === 'day') sun = [1240, 236, 30, '#FFF1C9'];
       s.push('<circle cx="' + sun[0] + '" cy="' + sun[1] + '" r="' + (sun[2] * 4.2) + '" fill="url(#' + id + 'glow)"/>');

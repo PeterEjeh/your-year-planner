@@ -1,5 +1,6 @@
 {
   "scripts": {
+    "web:prepare": "node tools/prepare-web-hosting.cjs",
     "android:sync": "node tools/prepare-android-web.cjs && cap sync android",
     "android:build": "npm run android:sync && cd android && gradlew.bat assembleDebug"
   },
