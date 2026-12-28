@@ -11,6 +11,12 @@ A calm, beautiful planner for your year, made personal by Claude in about ten mi
 2. **Open Claude Code in the folder.** `cd your-year-planner` then `claude`
 3. **Say "make my planner".** Claude asks about ten friendly questions, then fills in the planner with your year and opens it in your browser.
 
+## Download the Android app
+
+Download the latest APK from [GitHub Releases](https://github.com/PeterEjeh/your-year-planner/releases/latest). Release files are named `Your-Year-Planner-vMAJOR.MINOR.PATCH.apk`, and the Android app version matches the release tag. To publish a new version, push a version tag such as `v1.0.0`; GitHub Actions builds the APK and attaches it to that release.
+
+These are debug-signed APKs for testing and direct installation, not Google Play releases. Because GitHub Actions may generate a different debug signing key for each build, installing a later version may require uninstalling the previous one first.
+
 Want to peek first? Double-click `index.html` to see the demo planner.
 
 ## What you get
