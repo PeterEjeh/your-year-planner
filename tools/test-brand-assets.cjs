@@ -16,7 +16,7 @@ test('install icons match their declared dimensions', () => {
 
 test('browser and Android brand assets exist', () => {
   for (const file of ['app/brand-mark.svg', 'app/brand-lockup.svg', 'app/favicon.svg', 'app/favicon.ico',
-    'app/apple-touch-icon.png', 'android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml']) {
+    'app/apple-touch-icon.png', 'android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png']) {
     assert.ok(fs.statSync(file).size > 0, file);
   }
   const html = fs.readFileSync('index.html', 'utf8');

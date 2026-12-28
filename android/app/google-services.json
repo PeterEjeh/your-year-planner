@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "87518740817",
+    "project_id": "your-year-planner-90da1",
+    "storage_bucket": "your-year-planner-90da1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:87518740817:android:f3fbbd46b68be91c3d5370",
+        "android_client_info": {
+          "package_name": "dev.youryearplanner.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "87518740817-r1ruiog70btksn19be7ddgnopahoaiea.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB8YqeOYsAUg-e115zE5DmWHGVMzK4nKBU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "87518740817-fldcelj5v1ke8u82t06i6o6rh3jk2j4r.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
