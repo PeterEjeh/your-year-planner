@@ -53,7 +53,7 @@ jobs:
         run: cp android/app/build/outputs/apk/debug/app-debug.apk "Your-Year-Planner-v${APP_VERSION_NAME}.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Your-Year-Planner-${{ github.ref_name }}
+          name: Your-Year-Planner-${{ github.run_number }}
           path: Your-Year-Planner-v*.apk
           if-no-files-found: error
 
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: Your-Year-Planner-${{ github.ref_name }}
+          name: Your-Year-Planner-${{ github.run_number }}
           path: release-assets
       - name: Publish GitHub release
         env:
