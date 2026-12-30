@@ -1,5 +1,5 @@
 /* Service Worker for Your Year Planner — offline-first app shell caching. */
-var CACHE = 'yyp-v10';
+var CACHE = 'yyp-v11';
 var SHELL = [
   './',
   './index.html',

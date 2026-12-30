@@ -148,7 +148,13 @@
   A.act.import = A.act.stImport;
   A.act.stRestore = function () {
     if (!A._stPending) return; safety();
-    try { C.store.importJSON(A._stPending); A._stPending = null; A.act.closeModal(); A.toast('Backup restored. Welcome back.'); } catch (e) { A.toast(e.message); }
+    try {
+      C.store.importJSON(A._stPending);
+      A._stPending = null;
+      // The profile is normalized at startup. Reload to rebuild every section
+      // from the restored profile as well as the restored tracking data.
+      location.reload();
+    } catch (e) { A.toast(e.message); }
   };
 
   // ---------- reset ----------
@@ -169,7 +175,7 @@
   A.act.reset = A.act.stResetOpen;
   A.act.stUndo = function () {
     var u = ls(UNDO); if (!u) return;
-    try { var o = JSON.parse(u); C.store.importJSON(o.data); ls(UNDO, null); A.render(); A.toast('Brought back from ' + niceDate(o.at)); } catch (e) { A.toast('Could not bring that copy back'); }
+    try { var o = JSON.parse(u); C.store.importJSON(o.data); ls(UNDO, null); location.reload(); } catch (e) { A.toast('Could not bring that copy back'); }
   };
   A.act.stCopy = function (el) {
     var q = el.getAttribute('data-q');
